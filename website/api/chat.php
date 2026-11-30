@@ -13,7 +13,7 @@ $st->execute([$uid]);
 $sources = $st->fetchAll();
 
 // last 8 messages as short-term memory
-$st = db()->prepare('SELECT role, content FROM messages WHERE user_id = ? AND role IN ('user','assistant') ORDER BY id DESC LIMIT 8');
+$st = db()->prepare("SELECT role, content FROM messages WHERE user_id = ? AND role IN ('user','assistant') ORDER BY id DESC LIMIT 8");
 $st->execute([$uid]);
 $history = array_reverse($st->fetchAll());
 
@@ -42,7 +42,7 @@ $ins->execute([$uid, 'assistant', $out['answer'] ?? '', $shown, $intent, $source
 $id = (int) db()->lastInsertId('messages_id_seq');
 // an answer from the big-AI teacher is saved as something to learn from (rating 0 = learned, not yet liked)
 if ($source === 'teacher' && $task === 'chat') {
-    db()->prepare('INSERT INTO feedback_examples (message_id, question, answer, intent, source, rating) VALUES (?, ?, ?, ?, "teacher", 0)')
+    db()->prepare("INSERT INTO feedback_examples (message_id, question, answer, intent, source, rating) VALUES (?, ?, ?, ?, 'teacher', 0)")
         ->execute([$id, $question, $out['answer'], 'question']);
 }
 $learned = (int) db()->query('SELECT COUNT(*) c FROM feedback_examples WHERE rating >= 0')->fetch()['c'];
