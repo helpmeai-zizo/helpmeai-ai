@@ -7,7 +7,7 @@ PRESETS = {   # all of these speak the same "OpenAI-style" API
     "openai": ("https://api.openai.com/v1/chat/completions", "gpt-4o-mini"),
     "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "gemini-2.0-flash"),
     "grok": ("https://api.x.ai/v1/chat/completions", "grok-3-mini"),
-    "groq": ("https://api.groq.com/openai/v1/chat/completions", "llama-3.3-70b-versatile"),
+    "groq": ("https://api.groq.com/openai/v1/chat/completions", "openai/gpt-oss-120b"),
 }
 
 
