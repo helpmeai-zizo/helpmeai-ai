@@ -5,7 +5,7 @@ $uid = need_login();
 $b = body();
 $id = (int) ($b['id'] ?? 0);
 $rating = ((int) ($b['rating'] ?? 0)) > 0 ? 1 : -1;
-$st = db()->prepare('SELECT content, question, intent, source FROM messages WHERE id = ? AND user_id = ? AND role = 'assistant'');
+$st = db()->prepare("SELECT content, question, intent, source FROM messages WHERE id = ? AND user_id = ? AND role = 'assistant'");
 $st->execute([$id, $uid]);
 $m = $st->fetch();
 if (!$m) reply(['error' => 'not_found'], 404);
