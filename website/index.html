@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Help Me AI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Help Me AI</h1>
+  <div>
+    <span id="who"></span>
+    <span id="learnedPill" class="pill" hidden></span>
+    <button class="light" id="logoutBtn" hidden></button>
+    <button class="light" id="langBtn"></button>
+  </div>
+</header>
+
+<!-- Login / register -->
+<section id="authBox" class="card" hidden>
+  <h2 id="tAuth"></h2>
+  <input id="email" type="email" autocomplete="email">
+  <input id="password" type="password" autocomplete="current-password">
+  <div class="row"><button id="loginBtn"></button><button class="light" id="registerBtn"></button></div>
+  <p id="authMsg" class="msgline"></p>
+</section>
+
+<!-- Main app -->
+<main id="app" hidden>
+  <section class="card">
+    <h2 id="tSources"></h2>
+    <div id="srcList"></div>
+    <input id="srcName"><textarea id="srcText"></textarea>
+    <div class="row"><button id="addBtn"></button><input type="file" id="fileIn" accept=".txt,.md,.csv"></div>
+    <small id="hint"></small>
+  </section>
+  <section class="card">
+    <h2 id="tChat"></h2>
+    <div class="row" id="tasks"></div>
+    <div id="chat"></div>
+    <div class="row"><input id="q"><button id="sendBtn"></button></div>
+  </section>
+</main>
+
+<footer id="footer"></footer>
+<script src="app.js"></script>
+</body>
+</html>
