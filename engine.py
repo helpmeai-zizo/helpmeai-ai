@@ -4,7 +4,7 @@ What it does:
   1. normalize()   cleans Arabic/English words so "المدرسة" and "مدرسة" match.
   2. TfIdf         finds the sentences in your sources closest to your question (retrieval).
   3. NaiveBayes    a small trainable model that guesses what you want (summary? quiz? question?).
-  4. learned memory: answers people liked (thumbs up) are reused for similar questions.
+  4. learned memory: answers people liked (thumbs up) are reused for the same question.
   5. cloze quiz + extractive summary: made directly from the source sentences.
 Everything here is plain Python so a 2nd-prep student can read and explain it."""
 import math
@@ -112,24 +112,33 @@ def split_sources(sources):
     return pieces
 
 
+def same_question(question, stored):
+    """True only when the new question asks the same thing: it adds no word the stored question
+    does not have. "عاصمة اليابان" is not "عاصمة فرنسا" even though most words match."""
+    q = set(tokens(question)); s = set(tokens(stored))
+    return bool(q) and q <= s
+
+
 def answer(question, pieces, learned):
-    """1) reuse a liked answer for a similar question, 2) otherwise find sentences in the sources."""
+    """1) find the answer in the sources, 2) reuse a liked answer for the same question,
+    3) otherwise say none and let the teacher handle it."""
+    if pieces:
+        idx = TfIdf([p[1] for p in pieces])
+        ranked = idx.rank(question)
+        top, i = ranked[0]
+        if top >= 0.12:
+            picked = [i] + [j for s, j in ranked[1:3] if s > top * 0.6]
+            picked.sort()
+            names = sorted({pieces[j][0] for j in picked})
+            return " ".join(pieces[j][1] for j in picked) + "\n(" + ", ".join(names) + ")", "engine", min(1.0, top * 1.5)
     if learned:
         idx = TfIdf([e["question"] for e in learned])
-        score, i = idx.rank(question)[0]
-        if score > 0.5:
-            return learned[i]["answer"], "learned", score
-    if not pieces:
-        return None, "none", 0.0
-    idx = TfIdf([p[1] for p in pieces])
-    ranked = idx.rank(question)
-    top, i = ranked[0]
-    if top < 0.12:
-        return None, "none", top
-    picked = [i] + [j for s, j in ranked[1:3] if s > top * 0.6]
-    picked.sort()
-    names = sorted({pieces[j][0] for j in picked})
-    return " ".join(pieces[j][1] for j in picked) + "\n(" + ", ".join(names) + ")", "engine", min(1.0, top * 1.5)
+        for score, i in idx.rank(question):
+            if score <= 0.6:
+                break
+            if same_question(question, learned[i]["question"]):
+                return learned[i]["answer"], "learned", score
+    return None, "none", 0.0
 
 
 def keywords(pieces, n=8):
