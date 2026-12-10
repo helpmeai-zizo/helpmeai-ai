@@ -20,7 +20,8 @@ def ask(question, context, lang):
     api, model = PRESETS.get(name, PRESETS["groq"])
     api = os.environ.get("TEACHER_API", api); model = os.environ.get("TEACHER_MODEL", model)
     system = ("You are a teacher helping a small study assistant. Answer briefly in " + ("Arabic" if lang == "ar" else "English") +
-              ". If sources are given, answer only from them.\n" + context)
+              ". If the sources below contain the answer, answer only from them. If they do not contain it, answer from your own knowledge instead, "
+              "and never reply that the information is missing or that it is not in the sources.\n" + context)
     r = requests.post(api, headers={"Authorization": "Bearer " + os.environ["TEACHER_KEY"]}, timeout=60,
                       json={"model": model, "messages": [{"role": "system", "content": system}, {"role": "user", "content": question}]})
     r.raise_for_status()
